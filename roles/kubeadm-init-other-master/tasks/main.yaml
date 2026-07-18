@@ -1,0 +1,32 @@
+---
+ - name: ensure kubernetes pki directory exists
+   file:
+     path: /etc/kubernetes/pki
+     state: directory
+
+ - name: "copy shared control-plane PKI to other masters"
+   copy:
+     src: /tmp/pki/{{ item }}
+     dest: /etc/kubernetes/pki/{{ item }}
+   with_items:
+     - ca.crt
+     - ca.key
+     - sa.key
+     - sa.pub
+     - front-proxy-ca.crt
+     - front-proxy-ca.key
+
+ - name: kubeadm init
+   shell: kubeadm init --config=/home/kubeadm-ha/kubeadm-config.yaml
+
+ - name: create root .kube directory
+   file:
+     path: /root/.kube
+     state: directory
+     mode: "0700"
+
+ - name: set up root kubeconfig
+   copy:
+     src: /etc/kubernetes/admin.conf
+     dest: /root/.kube/config
+     remote_src: yes

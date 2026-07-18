@@ -1,0 +1,8 @@
+---
+# Secrets for the cluster. ENCRYPT THIS FILE before committing:
+#   ansible-vault encrypt inventory/group_vars/all.yml
+# and run playbooks with --ask-vault-pass (or --vault-password-file).
+#
+# VRRP/keepalived shared authentication password (must match on all masters).
+# Change this to a strong value.
+vrrp_auth_pass: "CHANGE_ME_use_ansible_vault"

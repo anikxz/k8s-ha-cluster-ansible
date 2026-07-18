@@ -1,0 +1,35 @@
+---
+ - name: kubeadm init
+   shell: kubeadm init --config=/home/kubeadm-ha/kubeadm-config.yaml
+   register: rslt
+
+ - name: store init output
+   copy:
+     content: "{{ rslt.stdout }}"
+     dest: /home/kubeadm-init.stdout
+
+ - name: create root .kube directory
+   file:
+     path: /root/.kube
+     state: directory
+     mode: "0700"
+
+ - name: set up root kubeconfig
+   copy:
+     src: /etc/kubernetes/admin.conf
+     dest: /root/.kube/config
+     remote_src: yes
+
+ # These certs must be shared so every control-plane node trusts the same CA.
+ - name: fetch control-plane PKI to the Ansible control node
+   fetch:
+     src: /etc/kubernetes/pki/{{ item }}
+     dest: /tmp/pki/{{ item }}
+     flat: yes
+   with_items:
+     - ca.crt
+     - ca.key
+     - sa.key
+     - sa.pub
+     - front-proxy-ca.crt
+     - front-proxy-ca.key

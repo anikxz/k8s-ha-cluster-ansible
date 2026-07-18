@@ -1,0 +1,32 @@
+[Unit]
+Description=Etcd Server
+After=network.target
+After=network-online.target
+Wants=network-online.target
+Documentation=http://github.com/coreos
+[Service]
+Type=notify
+WorkingDirectory=/var/lib/etcd/
+ExecStart=/usr/local/bin/etcd \
+--name={{inventory_hostname}} \
+--cert-file=/etc/etcdk8s/ssl/server.pem \
+--key-file=/etc/etcdk8s/ssl/server-key.pem \
+--peer-cert-file=/etc/etcdk8s/ssl/peer.pem \
+--peer-key-file=/etc/etcdk8s/ssl/peer-key.pem \
+--trusted-ca-file=/etc/etcdk8s/ssl/ca.pem \
+--client-cert-auth=true \
+--peer-trusted-ca-file=/etc/etcdk8s/ssl/ca.pem \
+--peer-client-cert-auth=true \
+--initial-advertise-peer-urls=https://{{ansible_facts[network_interface].ipv4.address}}:2380 \
+--listen-peer-urls=https://{{ansible_facts[network_interface].ipv4.address}}:2380 \
+--listen-client-urls=https://{{ansible_facts[network_interface].ipv4.address}}:2379,https://127.0.0.1:2379 \
+--advertise-client-urls=https://{{ansible_facts[network_interface].ipv4.address}}:2379 \
+--initial-cluster-token=etcd-cluster-0 \
+--initial-cluster={{first_master}}=https://{{first_master_ip}}:2380,{{second_master}}=https://{{second_master_ip}}:2380,{{third_master}}=https://{{third_master_ip}}:2380 \
+--initial-cluster-state=new \
+--data-dir=/var/lib/etcd
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+[Install]
+WantedBy=multi-user.target

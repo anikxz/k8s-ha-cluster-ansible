@@ -1,0 +1,25 @@
+# Ansible
+*.retry
+*.log
+
+# Vault password files
+.vault_pass
+vault_pass.txt
+.vault-password
+
+# SSH keys / secrets
+*.pem
+*.key
+id_rsa*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Local tooling / assistants
+.claude/
+.cursor/
+*.local.json

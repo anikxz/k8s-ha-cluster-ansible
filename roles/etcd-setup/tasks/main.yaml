@@ -1,0 +1,43 @@
+---
+# Install etcd from the official upstream release binary. The distro package on
+# CentOS 7 ships etcd 3.3.x, which is not supported by Kubernetes 1.29 (needs 3.5.x).
+
+ - name: Ensure etcd data directory exists
+   file:
+     path: /var/lib/etcd
+     state: directory
+     mode: "0700"
+
+ - name: Download etcd {{ etcd_version }} release tarball
+   get_url:
+     url: "https://github.com/etcd-io/etcd/releases/download/v{{ etcd_version }}/etcd-v{{ etcd_version }}-linux-amd64.tar.gz"
+     dest: "/tmp/etcd-v{{ etcd_version }}-linux-amd64.tar.gz"
+     mode: "0644"
+
+ - name: Extract etcd archive
+   unarchive:
+     src: "/tmp/etcd-v{{ etcd_version }}-linux-amd64.tar.gz"
+     dest: /tmp/
+     remote_src: yes
+
+ - name: Install etcd and etcdctl binaries
+   copy:
+     src: "/tmp/etcd-v{{ etcd_version }}-linux-amd64/{{ item }}"
+     dest: "/usr/local/bin/{{ item }}"
+     mode: "0755"
+     remote_src: yes
+   with_items:
+     - etcd
+     - etcdctl
+
+ - name: copying etcd.service to all masters
+   template:
+     src: etcd.service
+     dest: /etc/systemd/system/etcd.service
+
+ - name: starting etcd
+   systemd:
+     name: etcd
+     state: started
+     enabled: yes
+     daemon_reload: yes

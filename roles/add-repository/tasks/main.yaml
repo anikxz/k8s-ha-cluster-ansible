@@ -1,0 +1,19 @@
+---
+ # Provides the containerd.io package used as the CRI runtime.
+ - name: Add docker-ce-stable repo (containerd.io source)
+   yum_repository:
+     name: Docker
+     baseurl: https://download.docker.com/linux/centos/$releasever/$basearch/stable
+     gpgcheck: yes
+     gpgkey: https://download.docker.com/linux/centos/gpg
+     description: Docker repo
+
+ # The legacy packages.cloud.google.com repo was retired; use the community pkgs.k8s.io repo.
+ - name: Add kubernetes repo
+   yum_repository:
+     name: kubernetes
+     description: Kubernetes repo
+     baseurl: "https://pkgs.k8s.io/core:/stable:/v{{ kubernetes_version }}/rpm/"
+     gpgkey: "https://pkgs.k8s.io/core:/stable:/v{{ kubernetes_version }}/rpm/repodata/repomd.xml.key"
+     gpgcheck: yes
+

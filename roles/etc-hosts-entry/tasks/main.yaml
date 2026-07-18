@@ -1,0 +1,10 @@
+---
+ - name: adding /etc/hosts entry to all nodes
+   blockinfile:
+     path: /etc/hosts
+     state: present
+     marker: "# {mark} ANSIBLE MANAGED K8S HOSTS"
+     block: |
+       {% for host in groups['all'] %}
+       {{ hostvars[host].ansible_host }} {{ host }}
+       {% endfor %}

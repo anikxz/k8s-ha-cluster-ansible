@@ -1,0 +1,18 @@
+apiVersion: kubeadm.k8s.io/v1beta3
+controlPlaneEndpoint: "{{virtual_ip}}:6443"
+etcd:
+  external:
+    endpoints:
+      - "https://{{first_master_ip}}:2379"
+      - "https://{{second_master_ip}}:2379"
+      - "https://{{third_master_ip}}:2379"
+    caFile: /etc/etcdk8s/ssl/ca.pem
+    certFile: /etc/etcdk8s/ssl/client.pem
+    keyFile: /etc/etcdk8s/ssl/client-key.pem
+kind: ClusterConfiguration
+kubernetesVersion: "v{{kubelet_version}}"
+networking:
+  podSubnet: {{pod_network}}
+apiServer:
+  extraArgs:
+    advertise-address: "{{ ansible_facts[network_interface].ipv4.address }}"

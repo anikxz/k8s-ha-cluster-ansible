@@ -1,0 +1,74 @@
+
+## Here shall go all masters
+## keepalived_priority: distinct per master; highest becomes the VIP holder
+[k8s-masters]
+k8s-master01 ansible_host=192.168.120.114 keepalived_priority=110
+k8s-master02 ansible_host=192.168.120.112 keepalived_priority=100
+k8s-master03 ansible_host=192.168.120.113 keepalived_priority=90
+
+
+## Here shall go all workers
+[k8s-workers]
+k8s-worker01 ansible_host=192.168.120.115
+
+## Here shall go all masters, except master 1
+[k8s-replicas]
+k8s-master02 ansible_host=192.168.120.112
+k8s-master03 ansible_host=192.168.120.113
+
+## Here shall go only master 1
+[k8s-master-01]
+k8s-master01 ansible_host=192.168.120.114
+
+[all:vars]
+
+# Container runtime is containerd (installed from the Docker CE repo). Docker Engine is no longer used.
+
+# Kubernetes minor version, used to select the pkgs.k8s.io repo (e.g. v1.29)
+kubernetes_version=1.29
+
+# Here shall go kubernetes components version which is planned for installation
+kubelet_version=1.29.0
+kubeadm_version=1.29.0
+kubectl_version=1.29.0
+
+# etcd version installed from the official GitHub release (K8s 1.29 requires etcd 3.5.x)
+etcd_version=3.5.15
+
+# Here shall go virtual_ip mentioned at check_apiserver.sh file  and control_plane_endpoint at config.yaml which is planned for installation
+virtual_ip=192.168.120.109
+
+# Here shall go first master, second master, third master hostname which is planned for installation
+first_master=k8s-master01
+second_master=k8s-master02
+third_master=k8s-master03
+
+# Here shall go metallb system IP pool which is planned for installation
+metallb_ip=192.168.120.114-192.168.120.116
+
+# Here shall go POD Network CIDR which is planned for installation
+# NOTE: must NOT overlap the node subnet (192.168.120.0/24). Using Calico's default range.
+pod_network=10.244.0.0/16
+
+
+# Here shall go first master, second master, third master IP Address which is planned for installation
+first_master_ip=192.168.120.114
+second_master_ip=192.168.120.112
+third_master_ip=192.168.120.113
+
+
+# Here shall go network interface card name of the platform which is planned for installation
+network_interface=ens192
+
+
+# Here shall go first worker, second worker, third worker hostname which is planned for installation
+first_worker=k8s-worker01
+first_worker_ip=192.168.120.115
+second_worker=
+second_worker_ip=
+third_worker=
+third_worker_ip=
+
+
+# Here shall go control_plane_endpoint at config.yaml which is planned for installation
+kube_api_server=192.168.120.109

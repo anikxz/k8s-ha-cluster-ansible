@@ -1,0 +1,36 @@
+---
+# NOTE: role kept the name "docker-setup" for compatibility with the documented
+# playbook order, but it now installs containerd (Docker/dockershim was removed in
+# Kubernetes 1.24).
+
+ - name: Clean yum metadata
+   command: yum clean all
+
+ - name: Install containerd runtime
+   yum:
+     name: containerd.io
+     state: present
+
+ - name: Ensure containerd config directory exists
+   file:
+     path: /etc/containerd
+     state: directory
+     mode: "0755"
+
+ - name: Generate default containerd configuration
+   shell: containerd config default > /etc/containerd/config.toml
+   args:
+     creates: /etc/containerd/config.toml
+
+ - name: Use the systemd cgroup driver (required by kubeadm)
+   replace:
+     path: /etc/containerd/config.toml
+     regexp: 'SystemdCgroup = false'
+     replace: 'SystemdCgroup = true'
+
+ - name: Enable and (re)start containerd
+   systemd:
+     name: containerd
+     state: restarted
+     daemon_reload: yes
+     enabled: yes
